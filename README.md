@@ -95,9 +95,9 @@ reviews the new release instead.
 ## Documentation
 
 Each action's options are documented in its source and by `fastlane action <name>`. For complete lanes built from them,
-see the [iOS](https://github.com/HeliumEdu/frontend/blob/main/ios/fastlane/Fastfile) and
-[Android](https://github.com/HeliumEdu/frontend/blob/main/android/fastlane/Fastfile) Fastfiles of
-[Helium](https://github.com/HeliumEdu/frontend), which ship with them.
+see the [iOS](https://github.com/inertlabs/frontend/blob/main/ios/fastlane/Fastfile) and
+[Android](https://github.com/inertlabs/frontend/blob/main/android/fastlane/Fastfile) Fastfiles of
+[Helium](https://github.com/inertlabs/frontend), which ship with them.
 
 | Action | Does |
 |---|---|
