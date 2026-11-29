@@ -55,7 +55,7 @@ class BosunTestCase < Minitest::Test
     seen = 0
     @world.builds = lambda do |_filter|
       seen += 1
-      seen > polls ? [:build] : []
+      seen > polls ? [Bosun::Fakes::Build.new("5", Time.now.iso8601)] : []
     end
   end
 

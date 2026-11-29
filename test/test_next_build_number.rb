@@ -72,4 +72,30 @@ class TestNextBuildNumber < BosunTestCase
     assert_equal(1, number)
     assert_logged("Next build number: 1", "the CI workflow parses this line")
   end
+
+  def test_a_build_missing_from_the_upload_list_still_counts
+    # GIVEN
+    given_action_returns(:latest_testflight_build_number, 0)
+    given_builds(Bosun::Fakes::Build.new("1", Time.now.iso8601), Bosun::Fakes::Build.new("2", Time.now.iso8601))
+
+    # WHEN
+    number = next_build_number(version: "1.4.18", scope_to_version: true)
+
+    # THEN
+    assert_equal(3, number, "builds uploaded before an app transfer aren't in the upload list but are still taken")
+    assert_equal({ app_id: "app-id", version: "1.4.18" }, calls(:spaceship, :builds).last.last)
+  end
+
+  def test_an_app_wide_lookup_checks_every_version_s_builds
+    # GIVEN
+    given_action_returns(:latest_testflight_build_number, 124)
+    given_builds(Bosun::Fakes::Build.new("130", Time.now.iso8601))
+
+    # WHEN
+    number = next_build_number(version: "1.12.0", scope_to_version: false)
+
+    # THEN
+    assert_equal(131, number)
+    assert_equal({ app_id: "app-id" }, calls(:spaceship, :builds).last.last)
+  end
 end

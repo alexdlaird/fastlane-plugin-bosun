@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "time"
+
 # Copyright (c) 2026 Alex Laird
 #
 # SPDX-License-Identifier: MIT
@@ -11,9 +13,9 @@ module Fastlane
 
       # App Store Connect lists a new build a minute or more after the upload returns, so a single check right away
       # reads "not there yet" as "not uploaded". Poll for up to ten minutes before believing the failure.
-      def build_appears?(build_number, version, attempts: 20, interval: 30)
+      def build_appears?(build_number, version, uploaded_since: nil, attempts: 20, interval: 30)
         attempts.times do |attempt|
-          return true if build_uploaded?(build_number, version)
+          return true if build_uploaded?(build_number, version, uploaded_since: uploaded_since)
 
           listed = version ? "#{version} build #{build_number}" : "Build #{build_number}"
           UI.message("#{listed} not listed in App Store Connect yet (#{attempt + 1}/#{attempts}); " \
@@ -26,8 +28,9 @@ module Fastlane
       # Whether App Store Connect has this build: of this version when one is given (build numbers that restart with
       # each version can match an older version's build), otherwise of any version. Assumes Spaceship auth is already
       # primed (app_store_connect_api_key sets the token). Lookup errors read as "no", so a flaky verify never masks
-      # the original upload failure.
-      def build_uploaded?(build_number, version)
+      # the original upload failure. With `uploaded_since`, only a build uploaded at or after that time counts, so an
+      # older build that happens to share the number can't pass for the one just uploaded.
+      def build_uploaded?(build_number, version, uploaded_since: nil)
         app_identifier = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
         spaceship_app = Spaceship::ConnectAPI::App.find(app_identifier)
         return false unless spaceship_app
@@ -36,10 +39,29 @@ module Fastlane
         # field, which is the CFBundleVersion.
         filter = { app_id: spaceship_app.id, build_number: build_number.to_s, limit: 1 }
         filter[:version] = version.to_s if version
-        !Spaceship::ConnectAPI::Build.all(**filter).empty?
+        builds = Spaceship::ConnectAPI::Build.all(**filter)
+        return !builds.empty? unless uploaded_since
+
+        builds.any? { |build| build.uploaded_date && Time.parse(build.uploaded_date) >= uploaded_since }
       rescue StandardError => e
         UI.error("Failed to verify build #{build_number} in App Store Connect: #{e.message}")
         false
+      end
+
+      # The highest build number App Store Connect has for this version (or any version), expired builds included.
+      # `latest_testflight_build_number` reads build uploads, which an app transfer leaves behind with the old team,
+      # so after a transfer it can report numbers that are already taken. Lookup errors read as 0.
+      def latest_build_number(version)
+        app_identifier = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+        spaceship_app = Spaceship::ConnectAPI::App.find(app_identifier)
+        return 0 unless spaceship_app
+
+        filter = { app_id: spaceship_app.id }
+        filter[:version] = version.to_s if version
+        Spaceship::ConnectAPI::Build.all(**filter).map { |build| build.version.to_i }.max || 0
+      rescue StandardError => e
+        UI.error("Failed to look up the latest build in App Store Connect: #{e.message}")
+        0
       end
 
       # Versions with App Review or awaiting release.

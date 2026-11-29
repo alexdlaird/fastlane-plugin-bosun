@@ -23,6 +23,8 @@ module Fastlane
                     )
                   end
 
+        scope = params[:scope_to_version] ? version : nil
+        current = [current, Helper::BosunHelper.latest_build_number(scope)].max
         next_number = current + 1
         next_number = [next_number, params[:floor].to_i].max unless params[:floor].nil?
         UI.message(version ? "Next build number for #{version}: #{next_number}" : "Next build number: #{next_number}")
@@ -34,8 +36,9 @@ module Fastlane
       end
 
       def self.details
-        "Looks up the latest TestFlight build number, for the given version or across every version, adds one, and " \
-          "raises it to `floor` if that's higher. Logs `Next build number for <version>: <n>` (or " \
+        "Looks up the latest TestFlight build number, for the given version or across every version (from both the " \
+          "build uploads and the builds themselves, so numbers taken before an app transfer still count), adds one, " \
+          "and raises it to `floor` if that's higher. Logs `Next build number for <version>: <n>` (or " \
           "`Next build number: <n>` without a version) and returns the number."
       end
 

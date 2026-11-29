@@ -59,7 +59,7 @@ class TestTestflightUpload < BosunTestCase
   def test_a_processing_timeout_is_reraised_when_configured
     # GIVEN
     given_upload_fails("BuildWatcher exceeded the wait")
-    given_builds(:build)
+    given_builds(Bosun::Fakes::Build.new("5", Time.now.iso8601))
 
     # WHEN / THEN
     assert_raises(StandardError) { upload(reraise_build_watcher: true, verify_by_version: true) }
@@ -69,7 +69,7 @@ class TestTestflightUpload < BosunTestCase
   def test_a_processing_timeout_is_excused_without_the_option
     # GIVEN
     given_upload_fails("BuildWatcher exceeded the wait")
-    given_builds(:build)
+    given_builds(Bosun::Fakes::Build.new("5", Time.now.iso8601))
 
     # WHEN
     upload(verify_by_version: true)
@@ -83,7 +83,7 @@ class TestTestflightUpload < BosunTestCase
       # GIVEN
       setup
       given_upload_fails("ERROR: #{rejection}")
-      given_builds(:build)
+      given_builds(Bosun::Fakes::Build.new("5", Time.now.iso8601))
 
       # WHEN / THEN
       assert_raises(StandardError) { upload(rejection_messages: REJECTIONS, verify_by_version: true) }
@@ -95,7 +95,7 @@ class TestTestflightUpload < BosunTestCase
   def test_a_rejection_not_in_the_list_looks_for_the_build
     # GIVEN
     given_upload_fails("ERROR: ATTRIBUTE.INVALID.DUPLICATE")
-    given_builds(:build)
+    given_builds(Bosun::Fakes::Build.new("5", Time.now.iso8601))
 
     # WHEN
     upload(rejection_messages: ["bundle version must be higher"], verify_by_version: true)
@@ -107,7 +107,7 @@ class TestTestflightUpload < BosunTestCase
   def test_verifying_by_version_needs_the_version
     # GIVEN
     given_upload_fails("Failed with error: something")
-    given_builds(:build)
+    given_builds(Bosun::Fakes::Build.new("5", Time.now.iso8601))
 
     # WHEN / THEN
     assert_raises(StandardError) { upload(version: nil, verify_by_version: true) }
@@ -117,7 +117,7 @@ class TestTestflightUpload < BosunTestCase
   def test_verifying_any_version_looks_up_the_build_number_alone
     # GIVEN
     given_upload_fails("Failed with error: something")
-    given_builds(:build)
+    given_builds(Bosun::Fakes::Build.new("5", Time.now.iso8601))
 
     # WHEN
     upload(version: nil, verify_by_version: false)
@@ -141,6 +141,19 @@ class TestTestflightUpload < BosunTestCase
 
     # WHEN / THEN
     assert_raises(StandardError) { upload(verify_by_version: true) }
+    assert_equal(20, calls(:sleep).size)
+  end
+
+  def test_an_older_build_with_the_same_number_does_not_excuse_the_failure
+    # GIVEN
+    given_upload_fails("Error uploading ipa file: ")
+    given_builds(Bosun::Fakes::Build.new("5", (Time.now - 86_400).iso8601))
+
+    # WHEN
+    error = assert_raises(StandardError) { upload(verify_by_version: true) }
+
+    # THEN
+    assert_equal("Error uploading ipa file: ", error.message, "a day-old build 5 isn't the one just uploaded")
     assert_equal(20, calls(:sleep).size)
   end
 end

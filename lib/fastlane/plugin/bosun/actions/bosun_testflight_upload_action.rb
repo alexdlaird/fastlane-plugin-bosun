@@ -10,6 +10,7 @@ module Fastlane
       def self.run(params)
         build_number = params[:build_number]
         version = params[:version]
+        upload_started_at = Time.now - 60
 
         begin
           other_action.upload_to_testflight(
@@ -28,14 +29,14 @@ module Fastlane
 
           if params[:verify_by_version]
             raise e unless build_number && version
-            raise e unless Helper::BosunHelper.build_appears?(build_number, version)
+            raise e unless Helper::BosunHelper.build_appears?(build_number, version, uploaded_since: upload_started_at)
 
             UI.important("upload_to_testflight raised (#{e.message}), but #{version} build #{build_number} is " \
                          "present in App Store Connect; treating the upload as successful (transient altool retry " \
                          "false positive)")
           else
             raise e unless build_number
-            raise e unless Helper::BosunHelper.build_appears?(build_number, nil)
+            raise e unless Helper::BosunHelper.build_appears?(build_number, nil, uploaded_since: upload_started_at)
 
             UI.important("upload_to_testflight raised (#{e.message}), but build #{build_number} is present in App " \
                          "Store Connect; treating the upload as successful (transient altool retry false positive)")
@@ -50,8 +51,9 @@ module Fastlane
       def self.details
         "Uploads with `upload_to_testflight` and waits for processing. When the upload raises, it re-raises a " \
           "processing timeout (`reraise_build_watcher`) or an outright App Store Connect rejection " \
-          "(`rejection_messages`), and otherwise polls App Store Connect for the build: if it's there, the upload " \
-          "succeeded and the error was a false positive."
+          "(`rejection_messages`), and otherwise polls App Store Connect for the build: if one uploaded since this " \
+          "upload began is there, the upload succeeded and the error was a false positive. An older build with the " \
+          "same number doesn't count."
       end
 
       def self.available_options
