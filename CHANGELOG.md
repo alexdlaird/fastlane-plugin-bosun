@@ -10,8 +10,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
-- `bosun_next_build_number` also counts the app's existing builds, so numbers taken before an app transfer (whose uploads stay with the old team) aren't handed out again.
-- `bosun_testflight_upload` only excuses a failed upload when the build it finds was uploaded since the upload began, not an older build with the same number.
+- Stability improvements.
 
 ## [1.1.3](https://github.com/alexdlaird/fastlane-plugin-bosun/compare/1.1.2...1.1.3) - 2026-11-27
 
