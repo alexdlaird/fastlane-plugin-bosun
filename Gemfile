@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# Copyright (c) 2026 Alex Laird
-#
 # SPDX-License-Identifier: MIT
 
 source "https://rubygems.org"

@@ -2,8 +2,6 @@
 
 require "time"
 
-# Copyright (c) 2026 Alex Laird
-#
 # SPDX-License-Identifier: MIT
 
 module Fastlane
