@@ -49,6 +49,7 @@ module Fastlane
         end
         waiting = Helper::BosunHelper.refuse_while_another_version_in_flight(spaceship_app, version,
                                                                              replaceable_states: replaceable_states)
+        Helper::BosunHelper.wait_for_valid_build(spaceship_app, version, build_number)
         Helper::BosunHelper.withdraw_waiting_for_review(spaceship_app, waiting) unless waiting.empty?
 
         other_action.upload_to_app_store(
@@ -100,7 +101,8 @@ module Fastlane
 
       def self.details
         "Refuses a version that's already submitted, in review or live, and refuses while any other version is with " \
-          "App Review or awaiting release (staging then would rename that version). Then uploads the listing text " \
+          "App Review or awaiting release (staging then would rename that version). Waits up to 20 minutes for App " \
+          "Store Connect to process the build, and refuses one it rejected. Then uploads the listing text " \
           "(and screenshots with `push_store_assets`) and either attaches the build, leaving the version staged, or " \
           "submits it for review (separately, once fresh screenshots finish processing). With " \
           "`replace_waiting_for_review`, a submission still waiting for review (never one in review) is cancelled " \

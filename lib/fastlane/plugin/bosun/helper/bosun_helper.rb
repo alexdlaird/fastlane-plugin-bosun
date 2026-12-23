@@ -136,6 +136,30 @@ module Fastlane
                                                          platform: "IOS" }).empty?
       end
 
+      # Wait until App Store Connect has processed the build, refusing one it rejected. A build is listed some minutes
+      # after its upload, so "not listed" is waited out too.
+      def wait_for_valid_build(spaceship_app, version, build_number, attempts: 40, interval: 30)
+        name = "TestFlight build #{version} (#{build_number})"
+        attempts.times do |attempt|
+          build = Spaceship::ConnectAPI::Build.all(app_id: spaceship_app.id, version: version,
+                                                   build_number: build_number, limit: 1).first
+          state = build&.processing_state
+          return if state == Spaceship::ConnectAPI::Build::ProcessingState::VALID
+
+          if build && state != Spaceship::ConnectAPI::Build::ProcessingState::PROCESSING
+            UI.user_error!("#{name} is `#{state}`: App Store Connect rejected it, so it can't be released. Apple " \
+                           "emails the reason; fix it and upload a new build.")
+          end
+
+          UI.message("#{name} is #{build ? 'still processing' : 'not listed yet'} (#{attempt + 1}/#{attempts}); " \
+                     "checking again in #{interval}s")
+          sleep(interval)
+        end
+        UI.user_error!("#{name} not found in App Store Connect, or still processing, after " \
+                       "#{attempts * interval / 60} minutes. Check TestFlight, and your email for a " \
+                       "rejection from Apple, then re-run.")
+      end
+
       def attach_build(spaceship_app, version, build_number)
         edit_version = spaceship_app.get_edit_app_store_version(platform: "IOS")
         unless edit_version

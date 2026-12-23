@@ -6,7 +6,7 @@ module Bosun
   module Fakes
     Release = Struct.new(:release_name, :release_lifecycle_state)
     ReleaseList = Struct.new(:releases)
-    Build = Struct.new(:version, :uploaded_date)
+    Build = Struct.new(:version, :uploaded_date, :id, :processing_state)
 
     class Recorder
       attr_reader :calls, :responses

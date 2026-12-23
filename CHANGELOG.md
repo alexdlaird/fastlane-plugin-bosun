@@ -6,6 +6,15 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased](https://github.com/alexdlaird/fastlane-plugin-bosun/compare/1.1.4...HEAD)
 
+### Added
+
+- `skip_waiting_for_build_processing` on `bosun_testflight_upload`, to finish once the build is uploaded.
+
+### Changed
+
+- `bosun_submit_app_store` waits for App Store Connect to process the build, and refuses one it rejected, before changing anything.
+- `wait_processing_timeout_duration` on `bosun_testflight_upload` is optional; without it, there's no limit.
+
 ## [1.1.4](https://github.com/alexdlaird/fastlane-plugin-bosun/compare/1.1.3...1.1.4) - 2026-11-29
 
 ### Fixed

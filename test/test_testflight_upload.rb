@@ -28,6 +28,14 @@ class TestTestflightUpload < BosunTestCase
                     distribute_external: false }], action_args(:upload_to_testflight))
   end
 
+  def test_uploads_without_waiting_for_processing
+    # WHEN
+    upload(skip_waiting_for_build_processing: true, wait_processing_timeout_duration: nil)
+
+    # THEN
+    assert_equal(true, action_args(:upload_to_testflight).first[:skip_waiting_for_build_processing])
+  end
+
   def test_a_false_positive_passes_once_the_build_is_listed
     # GIVEN
     given_upload_fails("Failed with error: WILL RETRY PART 3")

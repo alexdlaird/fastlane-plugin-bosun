@@ -29,7 +29,7 @@ class TestParity < BosunTestCase
     submit_appstore: [
       ["stage", { version: "3.15.1", build_number: "5" }, :listed_build],
       ["stage with assets", { version: "3.15.1", build_number: "5", push_store_assets: "true" }, :listed_build],
-      ["submit", { version: "3.15.1", build_number: "5", submit_for_review: "true" }, nil],
+      ["submit", { version: "3.15.1", build_number: "5", submit_for_review: "true" }, :listed_build],
       ["submit with assets", { version: "3.15.1", build_number: "5", submit_for_review: "true",
                                push_store_assets: "true" }, :screenshots_processing],
       ["locked version", { version: "3.15.1", build_number: "5", submit_for_review: "true" }, :locked],
@@ -162,8 +162,9 @@ class TestParity < BosunTestCase
       fail_upload(recorder, "Failed with error: something")
       world.builds = ->(_filter) { raise "App Store Connect is down" }
     when :listed_build
-      world.builds = [Struct.new(:id).new("build-id")]
+      world.builds = [Bosun::Fakes::Build.new("5", nil, "build-id", "VALID")]
     when :screenshots_processing
+      world.builds = [Bosun::Fakes::Build.new("5", nil, "build-id", "VALID")]
       attempts = 0
       recorder.responses[:upload_to_app_store] = lambda do |args|
         next unless args[:submit_for_review] && args[:skip_metadata]

@@ -15,7 +15,7 @@ module Fastlane
             api_key: params[:api_key],
             ipa: params[:ipa],
             skip_submission: params[:skip_submission],
-            skip_waiting_for_build_processing: false,
+            skip_waiting_for_build_processing: params[:skip_waiting_for_build_processing],
             wait_processing_timeout_duration: params[:wait_processing_timeout_duration],
             distribute_external: false
           )
@@ -47,7 +47,8 @@ module Fastlane
       end
 
       def self.details
-        "Uploads with `upload_to_testflight` and waits for processing. When the upload raises, it re-raises a " \
+        "Uploads with `upload_to_testflight` and waits for processing, unless " \
+          "`skip_waiting_for_build_processing` is set. When the upload raises, it re-raises a " \
           "processing timeout (`reraise_build_watcher`) or an outright App Store Connect rejection " \
           "(`rejection_messages`), and otherwise polls App Store Connect for the build: if one uploaded since this " \
           "upload began is there, the upload succeeded and the error was a false positive. An older build with the " \
@@ -78,9 +79,16 @@ module Fastlane
                                                     "for processing, but skip distributing the build",
                                        type: Fastlane::Boolean,
                                        default_value: false),
+          FastlaneCore::ConfigItem.new(key: :skip_waiting_for_build_processing,
+                                       description: "Finish once the build is uploaded, without waiting for App " \
+                                                    "Store Connect to process it or distributing it",
+                                       type: Fastlane::Boolean,
+                                       default_value: false),
           FastlaneCore::ConfigItem.new(key: :wait_processing_timeout_duration,
-                                       description: "Seconds to wait for App Store Connect to process the build",
-                                       type: Integer),
+                                       description: "Seconds to wait for App Store Connect to process the build; " \
+                                                    "without it, there's no limit",
+                                       type: Integer,
+                                       optional: true),
           FastlaneCore::ConfigItem.new(key: :reraise_build_watcher,
                                        description: "Re-raise a processing timeout instead of looking for the build",
                                        type: Fastlane::Boolean,

@@ -54,6 +54,9 @@ end
 When the upload raises, `bosun_testflight_upload` re-raises a processing timeout or an outright rejection, and
 otherwise polls App Store Connect for the build: if it's there, the upload succeeded.
 
+With `skip_waiting_for_build_processing`, it finishes once the build is uploaded. App Store Connect can still reject the
+build while processing it; `bosun_submit_app_store` checks for that.
+
 ### App Store
 
 ```ruby
@@ -67,6 +70,9 @@ lane :submit_appstore do |options|
   )
 end
 ```
+
+Before changing anything, it waits up to 20 minutes for App Store Connect to process the build, and refuses one that
+was rejected.
 
 Without `submit_for_review`, the version is staged with the build attached, ready to submit from App Store Connect.
 Either way, a version already submitted, in review or live is refused. While another version is with App Review or

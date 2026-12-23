@@ -5,6 +5,15 @@
 require_relative "testcase"
 
 class TestSubmitAppStore < BosunTestCase
+  def setup
+    super
+    given_build("VALID")
+  end
+
+  def given_build(state)
+    given_builds(Bosun::Fakes::Build.new("5", nil, "build-id", state))
+  end
+
   def submit(**values)
     run_action(Fastlane::Actions::BosunSubmitAppStoreAction, :ios,
                api_key: API_KEY, version: "3.15.1", build_number: "5", **values)
@@ -15,9 +24,6 @@ class TestSubmitAppStore < BosunTestCase
   end
 
   def test_staging_uploads_the_listing_and_attaches_the_build
-    # GIVEN
-    given_builds(Struct.new(:id).new("build-id"))
-
     # WHEN
     submit(submit_for_review: false, automatic_release: true, listing_options: { privacy_url: { "en-US" => "x" } })
 
@@ -117,7 +123,6 @@ class TestSubmitAppStore < BosunTestCase
       version("3.14.5", app_store_state: "READY_FOR_SALE", app_version_state: "READY_FOR_DISTRIBUTION"),
       version("3.14.6", app_version_state: "REJECTED")
     )
-    given_builds(Struct.new(:id).new("build-id"))
 
     # WHEN
     submit(automatic_release: true)
@@ -128,7 +133,6 @@ class TestSubmitAppStore < BosunTestCase
 
   def test_a_listing_lambda_is_built_after_the_checks_from_the_fastlane_folder
     # GIVEN
-    given_builds(Struct.new(:id).new("build-id"))
     built_in = nil
     listing = lambda do
       built_in = Dir.pwd
@@ -305,7 +309,43 @@ class TestSubmitAppStore < BosunTestCase
   end
 
   def test_staging_without_the_build_listed_fails
+    # GIVEN
+    given_builds
+
     # WHEN / THEN
     assert_user_error(/not found in App Store Connect/) { submit(automatic_release: true) }
+    assert_empty(uploads)
+  end
+
+  def test_a_rejected_build_is_refused_before_anything_changes
+    %w[INVALID FAILED].each do |state|
+      # GIVEN
+      given_build(state)
+      given_app_store_versions(waiting_for_review("3.15.0"))
+      given_review_submission("WAITING_FOR_REVIEW")
+
+      # WHEN / THEN
+      assert_user_error(/`#{state}`/) do
+        submit(submit_for_review: true, replace_waiting_for_review: true, automatic_release: true)
+      end
+      assert_empty(calls(:spaceship, :cancel_submission), "a pending review was withdrawn for an #{state} build")
+      assert_empty(uploads)
+    end
+  end
+
+  def test_a_build_still_processing_is_waited_for
+    # GIVEN
+    states = [nil, "PROCESSING", "VALID"]
+    @world.builds = lambda do |_filter|
+      state = states.shift
+      state ? [Bosun::Fakes::Build.new("5", nil, "build-id", state)] : []
+    end
+
+    # WHEN
+    submit(submit_for_review: true, automatic_release: true)
+
+    # THEN
+    assert_equal([30, 30], calls(:sleep).map { |_, seconds| seconds })
+    assert_equal(1, uploads.size)
   end
 end
