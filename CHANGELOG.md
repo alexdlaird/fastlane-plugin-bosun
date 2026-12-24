@@ -6,6 +6,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased](https://github.com/alexdlaird/fastlane-plugin-bosun/compare/1.2.0...HEAD)
 
+### Fixed
+
+- `bosun_submit_play_production` no longer says an approved release waits for a manual publish, which depends on the app's Play settings.
+
 ## [1.2.0](https://github.com/alexdlaird/fastlane-plugin-bosun/compare/1.1.4...1.2.0) - 2026-12-23
 
 ### Added

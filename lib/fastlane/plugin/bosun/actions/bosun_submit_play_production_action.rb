@@ -32,8 +32,7 @@ module Fastlane
           track: "internal",
           track_promote_to: "production",
           version_code: version_code,
-          # Completed = sent for review (Play reviews automatically); Managed Publishing then holds it for publish. A
-          # draft waits for "Send for review" in Play Console.
+          # Completed = sent for review. A draft waits for "Send for review" in Play Console.
           track_promote_release_status: submit_for_review ? "completed" : "draft",
           skip_upload_apk: true,
           skip_upload_aab: true,
@@ -42,8 +41,7 @@ module Fastlane
           skip_upload_screenshots: !push_store_assets
         )
         if submit_for_review
-          UI.success("Submitted #{version} (#{version_code}) to Production for review; once approved Play holds it " \
-                     "for a manual Publish")
+          UI.success("Submitted #{version} (#{version_code}) to Production for review")
         else
           UI.success("Staged #{version} (#{version_code}) on Production as a draft; send it for review in Play " \
                      "Console")
