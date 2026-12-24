@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/alexdlaird/fastlane-plugin-bosun/compare/1.2.0...HEAD)
+## [Unreleased](https://github.com/alexdlaird/fastlane-plugin-bosun/compare/1.2.1...HEAD)
+
+## [1.2.1](https://github.com/alexdlaird/fastlane-plugin-bosun/compare/1.2.0...1.2.1) - 2026-12-24
 
 ### Fixed
 

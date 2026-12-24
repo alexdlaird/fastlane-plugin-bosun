@@ -4,7 +4,7 @@
 
 module Fastlane
   module Bosun
-    VERSION = "1.2.0"
+    VERSION = "1.2.1"
     MUPPETS = "no strings attached"
   end
 end
